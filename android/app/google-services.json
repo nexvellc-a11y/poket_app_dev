@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "228142847288",
+    "project_id": "shop-app-dev-a1166",
+    "storage_bucket": "shop-app-dev-a1166.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:228142847288:android:176b8564453ade0d2f9dcd",
+        "android_client_info": {
+          "package_name": "com.poketstor.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAsI-JXIRqm_iaVHyQgi7sW_6ze29HIduk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:228142847288:android:5c62ad9f62b382402f9dcd",
+        "android_client_info": {
+          "package_name": "com.poketstor.platform"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAsI-JXIRqm_iaVHyQgi7sW_6ze29HIduk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
