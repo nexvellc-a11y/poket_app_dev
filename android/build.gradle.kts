@@ -5,6 +5,9 @@ allprojects {
     }
 }
 
+// For Kotlin DSL, you don't need ext.kotlin_version here
+// The version is already set in settings.gradle.kts
+
 val newBuildDir: Directory = rootProject.layout.buildDirectory.dir("../../build").get()
 rootProject.layout.buildDirectory.value(newBuildDir)
 

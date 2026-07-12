@@ -241,7 +241,7 @@ class _ShopDetailsWithProductsScreenState
                   color: Colors.blue,
                 ),
                 title: Text(
-                  'Edit Shop',
+                  'Shop Details',
                   style: TextStyle(fontSize: _isMobile ? 16.0 : 18.0),
                 ),
                 onTap: () {
@@ -425,18 +425,22 @@ class _ShopDetailsWithProductsScreenState
                             fontWeight: FontWeight.w600,
                           ),
                         ),
+
                         Consumer<ShopProductNearbyProductController>(
                           builder: (context, controller, _) {
-                            final count =
-                                _searchController.text.isNotEmpty
-                                    ? controller.filteredProducts.length
-                                    : controller
-                                            .productData
-                                            ?.products
-                                            ?.length ??
-                                        0;
+                            final totalCount =
+                                controller.productData?.products?.length ?? 0;
+
+                            final filteredCount =
+                                controller.filteredProducts.length;
+
+                            final isSearching =
+                                _searchController.text.isNotEmpty;
+
                             return Text(
-                              '($count items)',
+                              isSearching
+                                  ? '($filteredCount of $totalCount)'
+                                  : '($totalCount items)',
                               style: TextStyle(
                                 fontSize: _subtitleFontSize,
                                 color: Colors.grey[600],
@@ -672,7 +676,7 @@ class _ShopDetailsWithProductsScreenState
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
           ),
-          if (shop.place?.isNotEmpty == true)
+          if (shop.locality?.isNotEmpty == true)
             Padding(
               padding: EdgeInsets.only(top: _isMobile ? 4.0 : 6.0),
               child: Row(
@@ -685,7 +689,7 @@ class _ShopDetailsWithProductsScreenState
                   SizedBox(width: _isMobile ? 4.0 : 6.0),
                   Expanded(
                     child: Text(
-                      shop.place!,
+                      shop.locality!,
                       style: TextStyle(
                         fontSize: _subtitleFontSize,
                         color: Colors.white.withOpacity(0.9),

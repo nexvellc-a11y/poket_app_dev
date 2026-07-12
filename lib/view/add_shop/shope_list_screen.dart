@@ -383,19 +383,19 @@ class _ShopListScreenState extends State<ShopListScreen> {
     // Extract values safely - adjust field names based on your ShopOfUser model
     String shopName = '';
     String? headerImage;
-    String? place;
+    String? locality;
     String? id;
 
     // Check if it's ShopOfUser model and extract fields
     if (shop is ShopOfUser) {
       shopName = shop.shopName ?? '';
       headerImage = shop.headerImage;
-      place = shop.place;
+      locality = shop.locality;
       id = shop.id;
     } else if (shop is ShopModel) {
       shopName = shop.shopName ?? '';
       headerImage = shop.headerImage;
-      place = shop.place;
+      locality = shop.locality;
       id = shop.id;
     }
 
@@ -411,7 +411,7 @@ class _ShopListScreenState extends State<ShopListScreen> {
                       id: id,
                       shopName: shopName,
                       headerImage: headerImage,
-                      place: place,
+                      locality: locality,
                     ),
                   ),
             ),
@@ -514,7 +514,7 @@ class _ShopListScreenState extends State<ShopListScreen> {
                     ),
                     SizedBox(height: _cardPadding * 0.3), // Added spacing
                     // Location
-                    if (place != null && place.isNotEmpty)
+                    if (locality != null && locality.isNotEmpty)
                       Row(
                         children: [
                           Icon(
@@ -525,7 +525,7 @@ class _ShopListScreenState extends State<ShopListScreen> {
                           SizedBox(width: _cardPadding * 0.25),
                           Expanded(
                             child: Text(
-                              place,
+                              locality,
                               style: TextStyle(
                                 fontSize: _subtitleFontSize * 0.9,
                                 color: Colors.grey[600],
@@ -537,7 +537,7 @@ class _ShopListScreenState extends State<ShopListScreen> {
                         ],
                       ),
 
-                    if (!place.isNullOrEmpty)
+                    if (!locality.isNullOrEmpty)
                       SizedBox(
                         height: _cardPadding * 0.3,
                       ), // Conditional spacing

@@ -12,10 +12,13 @@ class ShopeDetailsModel {
   final String? mobileNumber;
   final String? landlineNumber;
   Subscription? subscription;
-  final String? agentCode; // ✅ New field
-  final bool isGstRegistered; // Add this
+  final String? agentCode;
+  final bool isGstRegistered;
   final String? gstNumber;
   final String? district;
+
+  Rewards? rewards; // ✅ NEW
+
   ShopeDetailsModel({
     this.id,
     this.shopName,
@@ -30,10 +33,11 @@ class ShopeDetailsModel {
     this.subscription,
     this.mobileNumber,
     this.landlineNumber,
-    this.agentCode, // ✅ Initialize new field
-    this.isGstRegistered = false, // Add this
+    this.agentCode,
+    this.isGstRegistered = false,
     this.gstNumber,
     this.district,
+    this.rewards, // ✅ NEW
   });
 
   factory ShopeDetailsModel.fromJson(Map<String, dynamic> json) {
@@ -46,16 +50,26 @@ class ShopeDetailsModel {
       place: json['place'] as String?,
       pinCode: json['pinCode'] as String?,
       locality: json['locality'] as String?,
-      subscription:
-          json["subscription"] == null
-              ? null
-              : Subscription.fromJson(json["subscription"]),
       headerImage: json['headerImage'] as String?,
       email: json['email'] as String?,
       mobileNumber: json['mobileNumber'] as String?,
       landlineNumber: json['landlineNumber'] as String?,
-      agentCode: json['agentCode'] as String?, // ✅ Parse new field
+      agentCode: json['agentCode'] as String?,
       district: json['district'] as String?,
+
+      // ✅ GST parsing FIX (important)
+      isGstRegistered: json['gst']?['isRegistered'] ?? false,
+      gstNumber: json['gst']?['gstNumber'],
+
+      // ✅ Subscription
+      subscription:
+          json["subscription"] == null
+              ? null
+              : Subscription.fromJson(json["subscription"]),
+
+      // ✅ Rewards parsing
+      rewards:
+          json["rewards"] == null ? null : Rewards.fromJson(json["rewards"]),
     );
   }
 }
@@ -86,6 +100,20 @@ class Subscription {
       startDate:
           json['startDate'] != null ? DateTime.parse(json['startDate']) : null,
       endDate: json['endDate'] != null ? DateTime.parse(json['endDate']) : null,
+    );
+  }
+}
+
+class Rewards {
+  final double points;
+  final double totalEarned;
+
+  Rewards({this.points = 0, this.totalEarned = 0});
+
+  factory Rewards.fromJson(Map<String, dynamic> json) {
+    return Rewards(
+      points: (json['points'] ?? 0).toDouble(),
+      totalEarned: (json['totalEarned'] ?? 0).toDouble(),
     );
   }
 }

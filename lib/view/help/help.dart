@@ -69,14 +69,14 @@ class HelpScreen extends StatelessWidget {
             //   style: TextStyle(fontSize: 16),
             // ),
             // SizedBox(height: 16),
-            Text(
-              '🏷 How to Use Promo Codes?',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
-            Text(
-              'During checkout, enter the promo code in the provided field to apply discounts.',
-              style: TextStyle(fontSize: 16),
-            ),
+            // Text(
+            //   '🏷 How to Use Promo Codes?',
+            //   style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            // ),
+            // Text(
+            //   'During checkout, enter the promo code in the provided field to apply discounts.',
+            //   style: TextStyle(fontSize: 16),
+            // ),
             SizedBox(height: 16),
             Text(
               '📍 How to Save Delivery Addresses?',
@@ -88,7 +88,7 @@ class HelpScreen extends StatelessWidget {
             ),
             SizedBox(height: 24),
             Text(
-              '💬 Still need help?\nContact our support team through the "Contact Us" section or email us at support@pocketstore.com.',
+              '💬 Still need help?\nContact our support team through the "Contact Us" section or email us at support@pocketstor.com.',
               style: TextStyle(fontSize: 16),
             ),
           ],

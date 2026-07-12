@@ -955,9 +955,7 @@ class _MyShopProductDetailsState extends State<MyShopProductDetails> {
                                           description:
                                               _descriptionController.text
                                                   .trim(),
-                                          price: int.tryParse(
-                                            _priceController.text.trim(),
-                                          ),
+                                           price: double.tryParse(_priceController.text.trim()),
                                           quantity: int.tryParse(
                                             _quantityController.text.trim(),
                                           ),

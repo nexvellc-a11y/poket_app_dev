@@ -259,11 +259,7 @@ class _AddressFormState extends State<AddressForm> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           // Contact Information Section
-                          _buildSectionTitle(
-                            "Contact Information",
-                            Icons.phone_rounded,
-                          ),
-                          const SizedBox(height: 16),
+                          const SizedBox(height: 15),
                           _buildAnimatedTextField(
                             controller: _phoneController,
                             label: "Phone Number",
@@ -276,14 +272,10 @@ class _AddressFormState extends State<AddressForm> {
                                         : null,
                           ),
 
-                          const SizedBox(height: 24),
+                          const SizedBox(height: 15),
 
                           // Address Details Section
-                          _buildSectionTitle(
-                            "Address Details",
-                            Icons.home_rounded,
-                          ),
-                          const SizedBox(height: 16),
+                          const SizedBox(height: 15),
 
                           _buildAnimatedTextField(
                             controller: _houseController,
@@ -292,7 +284,7 @@ class _AddressFormState extends State<AddressForm> {
                             textCapitalization: TextCapitalization.words,
                           ),
 
-                          const SizedBox(height: 16),
+                          const SizedBox(height: 15),
 
                           _buildAnimatedTextField(
                             controller: _areaController,
@@ -306,7 +298,7 @@ class _AddressFormState extends State<AddressForm> {
                                         : null,
                           ),
 
-                          const SizedBox(height: 16),
+                          const SizedBox(height: 15),
 
                           _buildAnimatedTextField(
                             controller: _landmarkController,
@@ -315,47 +307,35 @@ class _AddressFormState extends State<AddressForm> {
                             textCapitalization: TextCapitalization.words,
                           ),
 
-                          const SizedBox(height: 24),
+                          const SizedBox(height: 15),
 
-                          // Location Section
-                          _buildSectionTitle(
-                            "Location",
-                            Icons.pin_drop_rounded,
-                          ),
+                          // Location Section - Now Pincode is first
                           const SizedBox(height: 16),
 
-                          Row(
-                            children: [
-                              Expanded(
-                                flex: 2,
-                                child: _buildAnimatedTextField(
-                                  controller: _pincodeController,
-                                  label: "Pincode",
-                                  icon: Icons.pin_rounded,
-                                  keyboardType: TextInputType.number,
-                                  validator:
-                                      (val) =>
-                                          val == null || val.isEmpty
-                                              ? "Required"
-                                              : null,
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                flex: 3,
-                                child: _buildAnimatedTextField(
-                                  controller: _townController,
-                                  label: "Town / City",
-                                  icon: Icons.location_city_rounded,
-                                  textCapitalization: TextCapitalization.words,
-                                  validator:
-                                      (val) =>
-                                          val == null || val.isEmpty
-                                              ? "Required"
-                                              : null,
-                                ),
-                              ),
-                            ],
+                          _buildAnimatedTextField(
+                            controller: _pincodeController,
+                            label: "Pincode",
+                            icon: Icons.pin_rounded,
+                            keyboardType: TextInputType.number,
+                            validator:
+                                (val) =>
+                                    val == null || val.isEmpty
+                                        ? "Pincode is required"
+                                        : null,
+                          ),
+
+                          const SizedBox(height: 16),
+
+                          _buildAnimatedTextField(
+                            controller: _townController,
+                            label: "Town / City",
+                            icon: Icons.location_city_rounded,
+                            textCapitalization: TextCapitalization.words,
+                            validator:
+                                (val) =>
+                                    val == null || val.isEmpty
+                                        ? "Town/City is required"
+                                        : null,
                           ),
 
                           const SizedBox(height: 16),

@@ -28,22 +28,15 @@ class StartSubscriptionProvider with ChangeNotifier {
         shopId: shopId,
       );
 
-      if (result != null) {
-        _subscriptionResponse = result;
-        _isLoading = false;
-        notifyListeners();
-        return result;
-      } else {
-        _errorMessage = "Failed to start subscription";
-        _isLoading = false;
-        notifyListeners();
-        return null;
-      }
+      _subscriptionResponse = result;
+      return result;
     } catch (e) {
-      _errorMessage = "Error: ${e.toString()}";
+      // ✅ This will now show API message for 400
+      _errorMessage = e.toString();
+      return null;
+    } finally {
       _isLoading = false;
       notifyListeners();
-      return null;
     }
   }
 

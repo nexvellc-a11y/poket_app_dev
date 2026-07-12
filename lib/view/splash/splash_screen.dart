@@ -59,26 +59,48 @@ class _SplashScreenState extends State<SplashScreen> {
       child: Scaffold(
         backgroundColor: Colors.transparent,
         body: Center(
-          child: RichText(
-            text: TextSpan(
-              style: TextStyle(fontSize: 50, fontWeight: FontWeight.bold),
-              children: [
-                TextSpan(
-                  text: 'Poket',
-                  style: GoogleFonts.poppins(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w700,
-                  ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              RichText(
+                text: TextSpan(
+                  style: TextStyle(fontSize: 50, fontWeight: FontWeight.bold),
+                  children: [
+                    TextSpan(
+                      text: 'Poket',
+                      style: GoogleFonts.poppins(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    TextSpan(
+                      text: 'Stor',
+                      style: GoogleFonts.poppins(
+                        color: Color(0xFFFFEA00),
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
                 ),
-                TextSpan(
-                  text: 'Stor',
-                  style: GoogleFonts.poppins(
-                    color: Color(0xFFFFEA00),
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ],
-            ),
+              ),
+              // const SizedBox(height: 5),
+              // Text(
+              //   'our business Future',
+              //   style: GoogleFonts.orbitron(
+              //     fontSize: 15,
+              //     color: const Color.fromARGB(255, 13, 109, 235),
+              //     fontWeight: FontWeight.w300,
+              //     letterSpacing: 1,
+              //     // shadows: [
+              //     //   const Shadow(
+              //     //     offset: Offset(0, 2),
+              //     //     blurRadius: 4,
+              //     //     color: Colors.black54,
+              //     //   ),
+              //     // ],
+              //   ),
+              // ),
+            ],
           ),
         ),
       ),

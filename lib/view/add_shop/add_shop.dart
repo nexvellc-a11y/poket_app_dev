@@ -1395,9 +1395,9 @@ class _AddShopState extends State<AddShop> {
         );
 
         setState(() {
-          _placeController.text = place.subAdministrativeArea ?? '';
+          // REMOVED: _placeController.text = place.subAdministrativeArea ?? '';
           _pinCodeController.text = place.postalCode ?? '';
-          _localityController.text = place.locality ?? '';
+          // _localityController.text = place.locality ?? '';
           _selectedState = place.administrativeArea ?? _selectedState;
 
           if (place.administrativeArea != null &&

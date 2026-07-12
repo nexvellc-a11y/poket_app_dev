@@ -61,15 +61,19 @@ class ProductService {
         return Product.fromJson(response.data['product']);
       }
 
+      // ✅ NEW CONDITION
+      if (response.statusCode == 402) {
+        throw Exception("PRODUCT_LIMIT_REACHED");
+      }
+
       if (response.statusCode == 403) {
-        log("Subscription inactive or forbidden");
-        return null;
+        throw Exception("SUBSCRIPTION_REQUIRED");
       }
 
       return null;
     } catch (e, stackTrace) {
       log("Error creating product", error: e, stackTrace: stackTrace);
-      return null;
+      rethrow; // 🔥 important (pass error to provider)
     }
   }
 
@@ -260,7 +264,7 @@ class ProductService {
     File? productImage,
     String? name,
     String? description,
-    int? price,
+    double? price,
     int? quantity,
     List<String>? category,
     String? estimatedTime,

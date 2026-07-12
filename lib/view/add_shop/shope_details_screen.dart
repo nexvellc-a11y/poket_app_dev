@@ -183,10 +183,10 @@ class ShopeDetailsScreen extends StatelessWidget {
                               value: 'edit',
                               child: Text('Edit Shop'),
                             ),
-                            PopupMenuItem(
-                              value: 'delete',
-                              child: Text('Delete Shop'),
-                            ),
+                            // PopupMenuItem(
+                            //   value: 'delete',
+                            //   child: Text('Delete Shop'),
+                            // ),
                           ],
                     );
                   },
@@ -289,6 +289,48 @@ class ShopeDetailsScreen extends StatelessWidget {
                       fontWeight: FontWeight.bold,
                     ),
                   ),
+
+                  SizedBox(height: 8),
+                  // 🎯 Rewards Section
+                  if (shop.rewards != null)
+                    Container(
+                      margin: const EdgeInsets.only(bottom: 20),
+                      padding: const EdgeInsets.all(15),
+                      decoration: BoxDecoration(
+                        color: Colors.orange.shade50,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: Colors.orange),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.stars, color: Colors.orange),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text(
+                                  "Rewards",
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 16,
+                                  ),
+                                ),
+                                const SizedBox(height: 5),
+                                Text(
+                                  "Points: ${shop.rewards?.points ?? 0}",
+                                  style: const TextStyle(fontSize: 14),
+                                ),
+                                Text(
+                                  "Points: ${shop.rewards?.points.toStringAsFixed(0) ?? '0'}",
+                                  style: const TextStyle(fontSize: 14),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   const Divider(height: 30),
 
                   _buildDetailRow(

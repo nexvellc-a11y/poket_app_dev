@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:firebase_core/firebase_core.dart'; // Core Firebase services initialization
 import 'package:flutter/material.dart'; // Flutter's Material Design widgets
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:poketstore/check_updation.dart';
 import 'package:poketstore/controllers/add_shop_controller/add_shop_controller.dart';
 import 'package:poketstore/controllers/add_shop_controller/all_shop_controller.dart';
 import 'package:poketstore/controllers/address_controller/address_controller.dart';
@@ -12,6 +13,7 @@ import 'package:poketstore/controllers/bottom_bar_controller/bottombar_controlle
 import 'package:poketstore/controllers/cart_controller/cart_controller.dart';
 // import 'package:poketstore/controllers/cart_controller/checkout_controller.dart';
 import 'package:poketstore/controllers/category_controller/category_controller.dart';
+import 'package:poketstore/controllers/chatbot_controller/chatbot_controller.dart';
 import 'package:poketstore/controllers/fcm_controller.dart';
 import 'package:poketstore/controllers/fcm_controller/fcm_controller.dart';
 import 'package:poketstore/controllers/forgot_password_controller/forgot_password_controller.dart';
@@ -29,6 +31,7 @@ import 'package:poketstore/controllers/order_controller/order_controller.dart';
 import 'package:poketstore/controllers/order_controller/order_list_details_controller.dart';
 import 'package:poketstore/controllers/otp_controller/send_otp_controller.dart';
 import 'package:poketstore/controllers/otp_controller/verify_otp_controller.dart';
+import 'package:poketstore/controllers/payout_controller/payout_request_controller.dart';
 import 'package:poketstore/controllers/product_by_shop_controller/product_by_shop_controller.dart';
 import 'package:poketstore/controllers/product_search_controller/district_search_controller.dart';
 import 'package:poketstore/controllers/product_search_controller/product_search_controller.dart';
@@ -142,6 +145,8 @@ void main() async {
         ChangeNotifierProvider(create: (_) => DistrictController()),
         ChangeNotifierProvider(create: (_) => UserShopListController()),
         ChangeNotifierProvider(create: (_) => ServiceBookingController()),
+        ChangeNotifierProvider(create: (_) => PayoutRequestController()),
+        ChangeNotifierProvider(create: (_) => ChatProvider()),
       ],
       // The root widget of the application.
       child: const MyApp(),
@@ -163,7 +168,9 @@ class _MyAppState extends State<MyApp> {
   @override
   void initState() {
     super.initState();
-
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      checkForUpdate(context);
+    });
     // Re-added the Future.microtask block to fetch and log the current location.
     Future.microtask(() async {
       try {

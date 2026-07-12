@@ -8,6 +8,7 @@ import 'package:poketstore/view/privacy_and_policy/privacy_policy.dart';
 import 'package:poketstore/view/profile/pocket_coins.dart';
 import 'package:poketstore/view/subscription/select_shop.dart';
 import 'package:poketstore/view/subscription/subscription_user.dart';
+import 'package:poketstore/view/wallet/wallet.dart';
 import 'package:poketstore/view/web_view/web_view.dart';
 import 'package:provider/provider.dart';
 import 'package:poketstore/controllers/login_reg_controller/login_controller.dart';
@@ -235,11 +236,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   MaterialPageRoute(builder: (context) => OrderListScreen()),
                 );
               }),
-              buildMenuItem(Icons.person_outline, "My Details", () {
+               buildMenuItem(Icons.person_outline, "My Details", () {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
                     builder: (context) => const UserProfileScreen(),
+                  ),
+                );
+              }),
+              buildMenuItem(Icons.wallet, "Wallet", () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const WalletScreen(),
                   ),
                 );
               }),

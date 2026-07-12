@@ -20,6 +20,14 @@ class RegistrationProvider extends ChangeNotifier {
   final TextEditingController confirmPasswordController =
       TextEditingController();
   final TextEditingController otpController = TextEditingController();
+  final TextEditingController referredCodeController = TextEditingController();
+
+  // Selected values for dropdowns
+  String? _selectedState;
+  String? _selectedDistrict;
+
+  String? get selectedState => _selectedState;
+  String? get selectedDistrict => _selectedDistrict;
 
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
 
@@ -36,6 +44,17 @@ class RegistrationProvider extends ChangeNotifier {
 
   final RegistrationService _registrationService = RegistrationService();
   final FirebasePushService _firebasePushService = FirebasePushService();
+
+  // Setter methods for dropdown values
+  void setSelectedState(String? state) {
+    _selectedState = state;
+    notifyListeners();
+  }
+
+  void setSelectedDistrict(String? district) {
+    _selectedDistrict = district;
+    notifyListeners();
+  }
 
   String? validateConfirmPassword(String? value) {
     if (value == null || value.isEmpty) {
@@ -68,160 +87,24 @@ class RegistrationProvider extends ChangeNotifier {
     return null;
   }
 
-  // void startOtpTimer() {
-  //   _otpTimerSeconds = 300; // 5 minutes
-  //   _timer?.cancel(); // Cancel any existing timer
-  //   _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-  //     if (_otpTimerSeconds > 0) {
-  //       _otpTimerSeconds--;
-  //       notifyListeners();
-  //     } else {
-  //       _timer?.cancel();
-  //       _otpSent = false; // Allow re-sending OTP
-  //       notifyListeners();
-  //     }
-  //   });
-  //   notifyListeners();
-  // }
-
-  // Future<bool> sendOtp(BuildContext context) async {
-  //   // Validate only relevant fields for sending OTP
-  //   // For now, let's assume all fields are validated.
-  //   // If you want to validate only email before sending OTP,
-  //   // you might need a separate form key or manual validation for email.
-  //   if (!formKey.currentState!.validate()) {
-  //     log("Form validation failed for sending OTP");
-  //     return false;
-  //   }
-
-  //   _isLoading = true;
-  //   notifyListeners();
-  //   log("Attempting to send OTP for registration...");
-
-  //   try {
-  //     await _firebasePushService.init(context);
-  //     String? fcmToken = await _firebasePushService.getToken();
-  //     log("Retrieved FCM Token for registration: $fcmToken");
-
-  //     final Map<String, dynamic> userData = {
-  //       "name": nameController.text.trim(),
-  //       "mobileNumber": mobileController.text.trim(),
-  //       "email": emailController.text.trim(),
-  //       // "state": stateController.text.trim(),
-  //       // "place": placeController.text.trim(),
-  //       "pincode": pincodeController.text.trim(),
-  //       // "locality": localityController.text.trim(),
-  //       "password": passwordController.text.trim(),
-  //       "fcmToken": fcmToken,
-  //     };
-
-  //     // Call the existing registerUser method, which now returns void
-  //     await _registrationService.registerUser(userData);
-
-  //     log("OTP sent successfully to: ${emailController.text.trim()}");
-  //     _otpSent = true;
-  //     startOtpTimer(); // Start the timer after OTP is sent
-
-  //     if (context.mounted) {
-  //       ScaffoldMessenger.of(context).showSnackBar(
-  //         SnackBar(
-  //           content: Text(
-  //             "OTP sent to ${emailController.text.trim()}. Please check your email.",
-  //           ),
-  //           backgroundColor: Colors.green,
-  //         ),
-  //       );
-  //     }
-  //     return true;
-  //   } catch (e) {
-  //     _otpSent = false; // Reset if sending fails
-  //     log("Send OTP Error: $e");
-  //     if (context.mounted) {
-  //       ScaffoldMessenger.of(context).showSnackBar(
-  //         SnackBar(
-  //           content: Text(
-  //             "Failed to send OTP. Please try again. Error: ${e.toString()}",
-  //           ),
-  //           backgroundColor: Colors.red,
-  //         ),
-  //       );
-  //     }
-  //     return false;
-  //   } finally {
-  //     _isLoading = false;
-  //     notifyListeners();
-  //   }
-  // }
-
-  // Future<bool> verifyOtpAndRegister(BuildContext context) async {
-  //   // Validate only OTP field for verification
-  //   if (otpController.text.isEmpty || validateOtp(otpController.text) != null) {
-  //     log("OTP validation failed.");
-  //     // Manually show error for OTP field if needed, or rely on TextFormField validator
-  //     return false;
-  //   }
-
-  //   _isLoading = true;
-  //   notifyListeners();
-  //   log("Attempting to verify OTP and complete registration...");
-
-  //   try {
-  //     final String email = emailController.text.trim();
-  //     final String otp = otpController.text.trim();
-
-  //     // This method (verifyOtp) is expected to return a map containing user data and token
-  //     final Map<String, dynamic> responseData = await _registrationService
-  //         .verifyOtp(email, otp);
-
-  //     log("OTP verification successful: $responseData");
-
-  //     // Now, parse the responseData into RegistrationModel
-  //     final RegistrationModel registeredUser = RegistrationModel.fromJson(
-  //       responseData,
-  //     );
-
-  //     await _saveUserData(registeredUser);
-
-  //     _timer?.cancel(); // Cancel the timer on successful registration
-  //     _otpSent = false; // Reset OTP state
-
-  //     if (context.mounted) {
-  //       ScaffoldMessenger.of(context).showSnackBar(
-  //         SnackBar(
-  //           content: Text(
-  //             "Registration successful! Welcome, ${registeredUser.name}.",
-  //           ),
-  //           backgroundColor: Colors.green,
-  //         ),
-  //       );
-  //       Navigator.pushReplacement(
-  //         context,
-  //         MaterialPageRoute(builder: (context) => BottomBarScreen()),
-  //       );
-  //     }
-  //     return true;
-  //   } catch (e) {
-  //     log("Verify OTP and Registration Error: $e");
-  //     if (context.mounted) {
-  //       ScaffoldMessenger.of(context).showSnackBar(
-  //         SnackBar(
-  //           content: Text(
-  //             "OTP verification failed. Please try again. Error: ${e.toString()}",
-  //           ),
-  //           backgroundColor: Colors.red,
-  //         ),
-  //       );
-  //     }
-  //     return false;
-  //   } finally {
-  //     _isLoading = false;
-  //     notifyListeners();
-  //   }
-  // }
-
   Future<bool> registerUser(BuildContext context) async {
     if (!formKey.currentState!.validate()) {
       log("Form validation failed for registration");
+      return false;
+    }
+
+    // Validate state and district selection
+    if (_selectedState == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Please select your State")),
+      );
+      return false;
+    }
+
+    if (_selectedDistrict == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Please select your District")),
+      );
       return false;
     }
 
@@ -238,10 +121,16 @@ class RegistrationProvider extends ChangeNotifier {
         "name": nameController.text.trim(),
         "mobileNumber": mobileController.text.trim(),
         "email": emailController.text.trim(),
-        // "pincode": pincodeController.text.trim(),
+        "state": _selectedState!, // Use selected state from dropdown
+        "district": _selectedDistrict!, // Use selected district from dropdown
         "password": passwordController.text.trim(),
         "fcmToken": fcmToken,
+        "referredCode": referredCodeController.text.trim().isNotEmpty 
+            ? referredCodeController.text.trim() 
+            : null,
       };
+
+      log("📤 Registration Request Body: ${userData.toString()}");
 
       // Directly register user (no OTP)
       final Map<String, dynamic> responseData = await _registrationService
@@ -258,7 +147,7 @@ class RegistrationProvider extends ChangeNotifier {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text("Registration successful! , ${registeredUser.name}."),
+            content: Text("Registration successful! Welcome, ${registeredUser.name}."),
             backgroundColor: Colors.green,
           ),
         );
@@ -294,12 +183,13 @@ class RegistrationProvider extends ChangeNotifier {
     await prefs.setString('name', user.name);
     await prefs.setString('mobileNumber', user.mobileNumber);
     await prefs.setString('state', user.state);
-    await prefs.setString('place', user.place);
+    await prefs.setString('district', user.district); // Save district
     await prefs.setString('email', user.email);
-    // await prefs.setString('pincode', user.pincode);
-    await prefs.setString('locality', user.locality);
     if (user.fcmToken != null) {
       await prefs.setString('fcmToken', user.fcmToken!);
+    }
+    if (user.referredCode != null) {
+      await prefs.setString('referredCode', user.referredCode!);
     }
   }
 
@@ -316,6 +206,7 @@ class RegistrationProvider extends ChangeNotifier {
     localityController.dispose();
     confirmPasswordController.dispose();
     otpController.dispose();
+    referredCodeController.dispose();
     super.dispose();
   }
 
@@ -330,5 +221,9 @@ class RegistrationProvider extends ChangeNotifier {
     passwordController.clear();
     confirmPasswordController.clear();
     otpController.clear();
+    referredCodeController.clear();
+    _selectedState = null;
+    _selectedDistrict = null;
+    notifyListeners();
   }
 }

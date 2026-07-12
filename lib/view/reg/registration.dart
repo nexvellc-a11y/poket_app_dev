@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:poketstore/controllers/login_reg_controller/registration_controller.dart';
+import 'package:poketstore/controllers/product_search_controller/district_search_controller.dart';
+import 'package:poketstore/controllers/product_search_controller/state_search_controller.dart';
 import 'package:poketstore/view/login/login_screen.dart';
 
 class RegistrationScreen extends StatefulWidget {
@@ -15,8 +17,19 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
   bool _hideConfirmPassword = true;
 
   @override
+  void initState() {
+    super.initState();
+    // Load states when screen initializes
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Provider.of<StateController>(context, listen: false).fetchStates();
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
     final provider = Provider.of<RegistrationProvider>(context);
+    final stateController = Provider.of<StateController>(context);
+    final districtController = Provider.of<DistrictController>(context);
 
     return Scaffold(
       body: Container(
@@ -59,10 +72,72 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                         ),
                         const SizedBox(height: 20),
 
-                        // Input fields including the new email field
+                        // Input fields
                         ..._buildInputFields(provider),
 
-                        // Password fields (only visible before OTP is sent)
+                        // State Dropdown
+                        _buildLabel("State *"),
+                        stateController.isLoading
+                            ? const Center(child: CircularProgressIndicator())
+                            : _buildDropdown<String>(
+                                "Select State",
+                                provider.selectedState,
+                                stateController.statesList,
+                                (value) {
+                                  provider.setSelectedState(value);
+                                  // Clear district when state changes
+                                  provider.setSelectedDistrict(null);
+                                  if (value != null) {
+                                    Provider.of<DistrictController>(
+                                      context,
+                                      listen: false,
+                                    ).fetchDistricts(value);
+                                  } else {
+                                    Provider.of<DistrictController>(
+                                      context,
+                                      listen: false,
+                                    ).clear();
+                                  }
+                                },
+                                isRequired: true,
+                              ),
+
+                        // District Dropdown
+                        _buildLabel("District *"),
+                        Consumer<DistrictController>(
+                          builder: (context, districtCtrl, _) {
+                            if (provider.selectedState == null) {
+                              return _buildDropdown<String>(
+                                "Select State First",
+                                null,
+                                [],
+                                (value) {},
+                                isEnabled: false,
+                                isRequired: true,
+                              );
+                            }
+
+                            return districtCtrl.isLoading
+                                ? const Center(
+                                    child: CircularProgressIndicator(),
+                                  )
+                                : _buildDropdown<String>(
+                                    "Select District",
+                                    provider.selectedDistrict,
+                                    districtCtrl.districtList,
+                                    (value) {
+                                      provider.setSelectedDistrict(value);
+                                      if (value != null) {
+                                        // Auto-fill place with district name
+                                        provider.placeController.text = value;
+                                      }
+                                    },
+                                    isRequired: true,
+                                  );
+                          },
+                        ),
+
+                        // Password fields
                         if (!provider.otpSent) ...[
                           _buildPasswordField(
                             label: "Password",
@@ -87,49 +162,9 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                           ),
                         ],
 
-                        // OTP input field (visible after OTP is sent)
-                        // if (provider.otpSent) ...[
-                        //   Padding(
-                        //     padding: const EdgeInsets.symmetric(vertical: 8.0),
-                        //     child: TextFormField(
-                        //       controller: provider.otpController,
-                        //       keyboardType: TextInputType.number,
-                        //       decoration: InputDecoration(
-                        //         labelText: 'OTP',
-                        //         prefixIcon: const Icon(Icons.dialpad),
-                        //         border: OutlineInputBorder(
-                        //           borderRadius: BorderRadius.circular(10),
-                        //         ),
-                        //       ),
-                        //       validator: provider.validateOtp,
-                        //     ),
-                        //   ),
-                        //   const SizedBox(height: 10),
-                        //   Center(
-                        //     child:
-                        //         provider.otpTimerSeconds > 0
-                        //             ? Text(
-                        //               "Resend OTP in ${provider.otpTimerSeconds ~/ 60}:${(provider.otpTimerSeconds % 60).toString().padLeft(2, '0')}",
-                        //               style: const TextStyle(
-                        //                 fontSize: 14,
-                        //                 color: Colors.grey,
-                        //               ),
-                        //             )
-                        //             : TextButton(
-                        //               onPressed:
-                        //                   provider.isLoading
-                        //                       ? null
-                        //                       : () async {
-                        //                         FocusScope.of(context).unfocus();
-                        //                         await provider.sendOtp(context);
-                        //                       },
-                        //               child: const Text("Resend OTP"),
-                        //             ),
-                        //   ),
-                        // ],
                         const SizedBox(height: 20),
 
-                        // Register/Send OTP button
+                        // Register button
                         SizedBox(
                           height: 50,
                           child: ElevatedButton(
@@ -209,12 +244,12 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
 
   // Helper method to build common input fields
   List<Widget> _buildInputFields(RegistrationProvider provider) {
-    // These fields are always visible
     final List<Map<String, dynamic>> alwaysVisibleFields = [
       {
         'label': 'Full Name',
         'icon': Icons.person,
         'controller': provider.nameController,
+        'isRequired': true,
         'validator': (value) {
           if (value == null || value.isEmpty) {
             return "Please enter your Full Name";
@@ -230,6 +265,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
         'icon': Icons.email,
         'controller': provider.emailController,
         'keyboardType': TextInputType.emailAddress,
+        'isRequired': true,
         'validator': provider.validateEmail,
       },
       {
@@ -237,6 +273,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
         'icon': Icons.phone_android,
         'controller': provider.mobileController,
         'keyboardType': TextInputType.number,
+        'isRequired': true,
         'validator': (value) {
           if (value == null || value.isEmpty) {
             return "Please enter your Mobile Number";
@@ -247,52 +284,19 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
           return null;
         },
       },
-      // {
-      //   'label': 'State',
-      //   'icon': Icons.place_outlined,
-      //   'controller': provider.stateController,
-      //   'validator':
-      //       (value) =>
-      //           (value == null || value.isEmpty)
-      //               ? "Please enter your State"
-      //               : null,
-      // },
-      // {
-      //   'label': 'District',
-      //   'icon': Icons.map_outlined,
-      //   'controller': provider.placeController,
-      //   'validator':
-      //       (value) =>
-      //           (value == null || value.isEmpty)
-      //               ? "Please enter your District"
-      //               : null,
-      // },
-      // {
-      //   'label': 'Locality / Area',
-      //   'icon': Icons.location_city,
-      //   'controller': provider.localityController,
-      //   'validator':
-      //       (value) =>
-      //           (value == null || value.isEmpty)
-      //               ? "Please enter your Locality / Area"
-      //               : null,
-      // },
-      // {
-      //   'label': 'Pin Code',
-      //   'icon': Icons.pin_outlined,
-      //   'controller': provider.pincodeController,
-      //   'keyboardType': TextInputType.number,
-      //   'validator':
-      //       (value) =>
-      //           (value == null || value.isEmpty)
-      //               ? "Please enter your Pin Code"
-      //               : null,
-      // },
+      {
+        'label': 'Referred Code (Optional)',
+        'icon': Icons.people_outline,
+        'controller': provider.referredCodeController,
+        'isRequired': false,
+        'validator': null,
+      },
     ];
 
     return alwaysVisibleFields.map((field) {
       final FormFieldValidator<String>? customValidator =
           field['validator'] as FormFieldValidator<String>?;
+      final bool isRequired = field['isRequired'] as bool? ?? true;
 
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 8.0),
@@ -301,7 +305,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
           keyboardType:
               field['keyboardType'] as TextInputType? ?? TextInputType.text,
           textCapitalization:
-              (field['label'] == 'Email')
+              (field['label'] == 'Email' || field['label'] == 'Referred Code (Optional)')
                   ? TextCapitalization.none
                   : TextCapitalization.words,
           decoration: InputDecoration(
@@ -311,11 +315,12 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
           ),
           validator:
               customValidator ??
-              (value) =>
-                  (value == null || value.isEmpty)
-                      ? "Please enter ${field['label']}"
-                      : null,
-          // Disable editing if OTP is sent, for all fields except OTP field itself
+              (value) {
+                if (isRequired && (value == null || value.isEmpty)) {
+                  return "Please enter ${field['label']}";
+                }
+                return null;
+              },
           readOnly: provider.otpSent && field['label'] != 'OTP',
         ),
       );
@@ -354,6 +359,78 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
               }
               return null;
             },
+      ),
+    );
+  }
+
+  // Dropdown widget
+  Widget _buildDropdown<T>(
+    String hint,
+    T? selectedValue,
+    List<T> items,
+    void Function(T?) onChanged, {
+    bool isEnabled = true,
+    bool isRequired = false,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: DropdownButtonFormField<T>(
+        value: selectedValue,
+        isExpanded: true,
+        decoration: InputDecoration(
+          hintText: hint,
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: const BorderSide(color: Colors.grey),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: BorderSide(color: Colors.grey.shade400),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: const BorderSide(
+              color: Color.fromARGB(255, 7, 3, 201),
+              width: 2,
+            ),
+          ),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 12,
+          ),
+          filled: !isEnabled,
+          fillColor: Colors.grey.shade100,
+        ),
+        hint: Text(hint),
+        items:
+            items
+                .map(
+                  (item) => DropdownMenuItem<T>(
+                    value: item,
+                    child: Text(item.toString()),
+                  ),
+                )
+                .toList(),
+        onChanged: isEnabled ? onChanged : null,
+        validator:
+            isRequired
+                ? (value) => value == null ? "This field is required" : null
+                : null,
+      ),
+    );
+  }
+
+  // Label widget
+  Widget _buildLabel(String text) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 8),
+      child: Text(
+        text,
+        style: const TextStyle(
+          fontSize: 16,
+          fontWeight: FontWeight.bold,
+          color: Colors.black,
+        ),
       ),
     );
   }

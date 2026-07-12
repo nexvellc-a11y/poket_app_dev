@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:developer';
 import 'package:dio/dio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -7,15 +8,25 @@ class DioNetworkService {
   static late Dio refreshDio;
 
   static bool _isRefreshing = false;
-  static final List<RequestOptions> _retryQueue = [];
 
-  // ================= INITIALIZE (CALL ONCE) =================
-  static void initialize() {
+  // ✅ Queue for failed requests
+  static final List<_PendingRequest> _retryQueue = [];
+
+  // ✅ Store token in memory (performance fix)
+  static String? accessToken;
+  static String? refreshToken;
+
+  // ================= INITIALIZE =================
+  static Future<void> initialize() async {
+    final prefs = await SharedPreferences.getInstance();
+    accessToken = prefs.getString('accessToken');
+    refreshToken = prefs.getString('refreshToken');
+
     dio = Dio(
       BaseOptions(
         baseUrl: 'https://dev.poketstor.com',
-        connectTimeout: const Duration(seconds: 30),
-        receiveTimeout: const Duration(seconds: 30),
+        connectTimeout: null,
+        receiveTimeout: null,
         responseType: ResponseType.json,
       ),
     );
@@ -23,8 +34,8 @@ class DioNetworkService {
     refreshDio = Dio(
       BaseOptions(
         baseUrl: 'https://dev.poketstor.com',
-        connectTimeout: const Duration(seconds: 30),
-        receiveTimeout: const Duration(seconds: 30),
+        connectTimeout: null,
+        receiveTimeout: null,
       ),
     );
 
@@ -32,11 +43,8 @@ class DioNetworkService {
       InterceptorsWrapper(
         // ================= REQUEST =================
         onRequest: (options, handler) async {
-          final prefs = await SharedPreferences.getInstance();
-          final token = prefs.getString('accessToken');
-
-          if (token != null) {
-            options.headers['Authorization'] = 'Bearer $token';
+          if (accessToken != null) {
+            options.headers['Authorization'] = 'Bearer $accessToken';
           }
 
           log('➡️ ${options.method} ${options.uri}');
@@ -45,51 +53,89 @@ class DioNetworkService {
 
         // ================= ERROR =================
         onError: (error, handler) async {
-          if (error.type == DioExceptionType.connectionError ||
-              error.type == DioExceptionType.unknown) {
-            return handler.next(error);
-          }
+          log('❌ ERROR: ${error.response?.statusCode} ${error.message}');
 
+          // Ignore network errors
+         if (error.type == DioExceptionType.connectionError ||
+    error.type == DioExceptionType.connectionTimeout ||
+    error.type == DioExceptionType.receiveTimeout ||
+    error.type == DioExceptionType.sendTimeout) {
+  return handler.next(error);
+}
+
+          // Only handle 401
           if (error.response?.statusCode != 401) {
             return handler.next(error);
           }
 
-          final prefs = await SharedPreferences.getInstance();
-          final refreshToken = prefs.getString('refreshToken');
-
+          // No refresh token → logout
           if (refreshToken == null) {
             await _forceLogout();
             return handler.next(error);
           }
 
+          // ================= QUEUE REQUEST =================
+          final completer = Completer<Response>();
+          _retryQueue.add(_PendingRequest(error.requestOptions, completer));
+
+          // ================= IF ALREADY REFRESHING =================
           if (_isRefreshing) {
-            return handler.next(error);
+            return completer.future.then(
+              (value) => handler.resolve(value),
+              onError: (e) => handler.next(error),
+            );
           }
 
           _isRefreshing = true;
 
           try {
-            final refreshResponse = await refreshDio.post(
+            log('🔄 Refreshing token...');
+
+            final response = await refreshDio.post(
               '/auth/user/refresh',
               options: Options(
                 headers: {'Authorization': 'Bearer $refreshToken'},
               ),
             );
 
-            final newAccessToken = refreshResponse.data['accessToken'];
+            final newAccessToken = response.data['accessToken'];
             if (newAccessToken == null) throw Exception('No access token');
 
+            // ✅ Save new token
+            final prefs = await SharedPreferences.getInstance();
             await prefs.setString('accessToken', newAccessToken);
 
+            accessToken = newAccessToken;
+
+            log('✅ Token refreshed');
+
+            // ================= RETRY ALL QUEUED REQUESTS =================
+            for (var pending in _retryQueue) {
+              try {
+                pending.request.headers['Authorization'] =
+                    'Bearer $newAccessToken';
+
+                final res = await dio.fetch(pending.request);
+                pending.completer.complete(res);
+              } catch (e) {
+                pending.completer.completeError(e);
+              }
+            }
+
+            _retryQueue.clear();
             _isRefreshing = false;
 
-            error.requestOptions.headers['Authorization'] =
-                'Bearer $newAccessToken';
-
-            final response = await dio.fetch(error.requestOptions);
-            return handler.resolve(response);
+            // Resolve current request
+            return completer.future.then(
+              (value) => handler.resolve(value),
+              onError: (e) => handler.next(error),
+            );
           } catch (e) {
+            log('🚨 Refresh failed');
+
+            _retryQueue.clear();
             _isRefreshing = false;
+
             await _forceLogout();
             return handler.next(error);
           }
@@ -102,6 +148,18 @@ class DioNetworkService {
   static Future<void> _forceLogout() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.clear();
+
+    accessToken = null;
+    refreshToken = null;
+
     log('🚪 Forced logout');
   }
+}
+
+// ================= HELPER CLASS =================
+class _PendingRequest {
+  final RequestOptions request;
+  final Completer<Response> completer;
+
+  _PendingRequest(this.request, this.completer);
 }

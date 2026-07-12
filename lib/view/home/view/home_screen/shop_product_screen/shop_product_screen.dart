@@ -4,6 +4,8 @@ import 'package:extended_image/extended_image.dart';
 import 'package:flutter/material.dart';
 import 'package:poketstore/controllers/shop_nearby_controller/shop_product_nearby_controller.dart';
 import 'package:poketstore/model/add_shope_model/add_shop_model.dart';
+import 'package:poketstore/model/shop_nearby_model/shop_product_nearby_model.dart';
+// import 'package:poketstore/model/shop_nearby_model/shop_product_nearby_model.dart';
 import 'package:poketstore/view/home/view/product_details_screen/product_details_screen.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -373,11 +375,10 @@ class _ShopProductsScreenState extends State<ShopProductsScreen> {
                     ),
                   );
                 }
-
-                final productsToDisplay =
+                final List<Product> productsToDisplay =
                     controller.filteredProducts.isEmpty &&
                             _searchController.text.isEmpty
-                        ? controller.productData?.products
+                        ? (controller.productData?.products ?? [])
                         : controller.filteredProducts;
 
                 if (productsToDisplay == null || productsToDisplay.isEmpty) {
@@ -646,11 +647,11 @@ class _ShopProductsScreenState extends State<ShopProductsScreen> {
                   ),
 
                 if (widget.shop.mobileNumber?.isNotEmpty == true &&
-                    widget.shop.place?.isNotEmpty == true)
+                    widget.shop.locality?.isNotEmpty == true)
                   const SizedBox(height: 2),
 
                 // Location
-                if (widget.shop.place?.isNotEmpty == true)
+                if (widget.shop.locality?.isNotEmpty == true)
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -665,7 +666,7 @@ class _ShopProductsScreenState extends State<ShopProductsScreen> {
                           maxWidth: MediaQuery.of(context).size.width * 0.6,
                         ),
                         child: Text(
-                          widget.shop.place!,
+                          widget.shop.locality!,
                           style: TextStyle(
                             fontSize: _isMobile ? 13 : 15,
                             color: Colors.white.withOpacity(0.9),
@@ -756,7 +757,7 @@ class _ShopProductsScreenState extends State<ShopProductsScreen> {
   }
 
   Widget _buildProductCard(
-    dynamic product,
+    Product product,
     ColorScheme colorScheme,
     TextTheme textTheme,
     BuildContext context,
@@ -836,15 +837,35 @@ class _ShopProductsScreenState extends State<ShopProductsScreen> {
                   mainAxisSize: MainAxisSize.min, // Minimize height
                   children: [
                     // Product Name
-                    Text(
-                      product.name ?? 'Unknown Product',
-                      style: textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                        fontSize: _isMobile ? 13 : 15, // Slightly smaller font
-                        height: 1.2, // Tighter line height
-                      ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
+                    Row(
+                      children: [
+                        Text(
+                          product.name ?? 'Unknown Product',
+                          style: textTheme.bodyMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
+                            fontSize:
+                                _isMobile ? 13 : 15, // Slightly smaller font
+                            height: 1.2, // Tighter line height
+                          ),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        const SizedBox(width: 50),
+                        Text(
+                          product.itemType ?? 'Unknown type',
+
+                          style: TextStyle(
+                            fontWeight: FontWeight.w600,
+                            fontSize:
+                                _isMobile ? 12 : 14, // Slightly smaller font
+                            height: 1.2,
+                            color: Colors.blue,
+                          ),
+
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
                     ),
 
                     // Reduced spacing between name and price

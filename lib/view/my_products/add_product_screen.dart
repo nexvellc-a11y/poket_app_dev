@@ -44,6 +44,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
   final List<String> _deliveryOptions = ["Home Delivery", "Store Pickup"];
   final List<String> _availabilityOptions = ["Available", "Out of Stock"];
   bool _pageLoading = true;
+  bool _isInitialLoadComplete = false; // Track if initial load is complete
   bool get isService => _selectedItemType == "Service";
   Timer? _refreshTimer; // Add timer for auto-refresh
 
@@ -69,14 +70,19 @@ class _AddProductScreenState extends State<AddProductScreen> {
   void _startAutoRefresh() {
     // Refresh every 2 seconds
     _refreshTimer = Timer.periodic(const Duration(seconds: 2), (timer) {
-      if (mounted) {
+      if (mounted && _isInitialLoadComplete) {
         _refreshData();
       }
     });
   }
 
   Future<void> _loadInitialData() async {
-    // Load initial data
+    // Show loading immediately
+    setState(() {
+      _pageLoading = true;
+      _isInitialLoadComplete = false;
+    });
+
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await _refreshData();
       await Future.delayed(const Duration(seconds: 2));
@@ -84,6 +90,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
       if (mounted) {
         setState(() {
           _pageLoading = false;
+          _isInitialLoadComplete = true;
         });
       }
     });
@@ -194,7 +201,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
       return;
     }
 
-    // Only validate required fields: name, price, quantity, type
+    // Validate required fields (image is NOT required)
     if (_nameController.text.trim().isEmpty) {
       ScaffoldMessenger.of(
         context,
@@ -216,14 +223,6 @@ class _AddProductScreenState extends State<AddProductScreen> {
       _startAutoRefresh();
       return;
     }
-
-    // if (_quantityController.text.trim().isEmpty) {
-    //   ScaffoldMessenger.of(
-    //     context,
-    //   ).showSnackBar(const SnackBar(content: Text("Quantity is required")));
-    //   _startAutoRefresh();
-    //   return;
-    // }
 
     if (_selectedType == null) {
       ScaffoldMessenger.of(
@@ -266,7 +265,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
           _descriptionController.text.trim().isEmpty
               ? null
               : _descriptionController.text.trim(), // Optional
-      productImage: _selectedImage, // Optional
+      productImage: _selectedImage, // Optional - can be null
       price: price,
       quantity: isService ? null : quantity,
       estimatedTime:
@@ -325,204 +324,166 @@ class _AddProductScreenState extends State<AddProductScreen> {
           ),
         ),
       ),
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                children: [_buildSubscriptionErrorSection(productProvider)],
-              ),
-            ),
-            Form(
-              key: _formKey,
-              child: Padding(
-                padding: const EdgeInsets.all(20),
+      body:
+          _pageLoading
+              ? const Center(
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    // Shop ID display (read-only)
-                    // Container(
-                    //   width: double.infinity,
-                    //   padding: const EdgeInsets.all(16),
-                    //   margin: const EdgeInsets.only(bottom: 15),
-                    //   decoration: BoxDecoration(
-                    //     color: Colors.grey.shade100,
-                    //     borderRadius: BorderRadius.circular(10),
-                    //     border: Border.all(color: Colors.grey.shade300),
-                    //   ),
-                    //   child: Column(
-                    //     crossAxisAlignment: CrossAxisAlignment.start,
-                    //     children: [
-                    //       const Text(
-                    //         "Shop ID",
-                    //         style: TextStyle(
-                    //           fontSize: 14,
-                    //           fontWeight: FontWeight.bold,
-                    //           color: Colors.black54,
-                    //         ),
-                    //       ),
-                    //       const SizedBox(height: 4),
-                    //       Text(
-                    //         widget.shopId ?? "No shop selected",
-                    //         style: const TextStyle(
-                    //           fontSize: 16,
-                    //           fontWeight: FontWeight.w500,
-                    //         ),
-                    //       ),
-                    //     ],
-                    //   ),
-                    // ),
-                    _buildRequiredDropdownField(
-                      "Item Type *",
-                      _selectedItemType,
-                      _itemTypeOptions,
-                      (value) {
-                        setState(() {
-                          _selectedItemType = value;
-                        });
-                      },
-                    ),
-                    // Required fields with asterisk
-                    _buildRequiredTextField(
-                      "Name *",
-                      _nameController,
-                      hintText:
-                          isService
-                              ? "e.g., Home Cleaning"
-                              : "e.g., Organic Apples",
-                    ),
-
-                    _buildRequiredDropdownField(
-                      " Unit Type *",
-                      _selectedType,
-                      _typeOptions,
-                      (value) => setState(() => _selectedType = value),
-                    ),
-
-                    _buildRequiredTextField(
-                      "Price *",
-                      _priceController,
-                      isNumber: true,
-                      hintText: "e.g., 250",
-                    ),
-
-                    if (!isService)
-                      _buildRequiredTextField(
-                        "Stock Quantity *",
-                        _quantityController,
-                        isNumber: true,
-                        hintText: "e.g., 100",
+                    CircularProgressIndicator(
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        Color.fromARGB(255, 7, 3, 201),
                       ),
-
-                    // Optional fields (no asterisk, no validation)
-                    if (!isService)
-                      _buildTextField(
-                        "Description (Optional)",
-                        _descriptionController,
-                        isDescription: true,
+                    ),
+                    SizedBox(height: 20),
+                    Text(
+                      "Loading...",
+                      style: TextStyle(fontSize: 16, color: Colors.black54),
+                    ),
+                  ],
+                ),
+              )
+              : SingleChildScrollView(
+                child: Column(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.all(20),
+                      child: Column(
+                        children: [
+                          _buildSubscriptionErrorSection(productProvider),
+                        ],
                       ),
+                    ),
+                    Form(
+                      key: _formKey,
+                      child: Padding(
+                        padding: const EdgeInsets.all(20),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            _buildRequiredDropdownField(
+                              "Item Type *",
+                              _selectedItemType,
+                              _itemTypeOptions,
+                              (value) {
+                                setState(() {
+                                  _selectedItemType = value;
+                                });
+                              },
+                            ),
+                            // Required fields with asterisk
+                            _buildRequiredTextField(
+                              "Name *",
+                              _nameController,
+                              hintText:
+                                  isService
+                                      ? "e.g., Home Cleaning"
+                                      : "e.g., Organic Apples",
+                            ),
 
-                    const SizedBox(height: 15),
+                            _buildRequiredDropdownField(
+                              "Unit Type *",
+                              _selectedType,
+                              _typeOptions,
+                              (value) => setState(() => _selectedType = value),
+                            ),
 
-                    if (!isService)
-                      _buildDropdownField(
-                        "Delivery Option (Optional)",
-                        _selectedDeliveryOption,
-                        _deliveryOptions,
-                        (value) =>
-                            setState(() => _selectedDeliveryOption = value),
+                            _buildRequiredTextField(
+                              "Price *",
+                              _priceController,
+                              isNumber: true,
+                              hintText: "e.g., 250",
+                            ),
+
+                            if (!isService)
+                              _buildRequiredTextField(
+                                "Stock Quantity *",
+                                _quantityController,
+                                isNumber: true,
+                                hintText: "e.g., 100",
+                              ),
+
+                            // Optional fields (no asterisk, no validation)
+                            if (!isService)
+                              _buildTextField(
+                                "Description (Optional)",
+                                _descriptionController,
+                                isDescription: true,
+                              ),
+
+                            const SizedBox(height: 15),
+
+                            if (!isService)
+                              _buildDropdownField(
+                                "Delivery Option (Optional)",
+                                _selectedDeliveryOption,
+                                _deliveryOptions,
+                                (value) => setState(
+                                  () => _selectedDeliveryOption = value,
+                                ),
+                              ),
+
+                            if (!isService)
+                              _buildTextField(
+                                "Estimated Delivery Time (Optional)",
+                                _estimatedTimeController,
+                              ),
+
+                            const SizedBox(height: 15),
+
+                            // Image picker (optional) - No validation, no requirement
+                            _buildImagePicker(),
+
+                            const SizedBox(height: 25),
+                            const SizedBox(height: 20),
+                          ],
+                        ),
                       ),
-
-                    if (!isService)
-                      _buildTextField(
-                        "Estimated Delivery Time (Optional)",
-                        _estimatedTimeController,
-                      ),
-
-                    // _buildDropdownField(
-                    //   "Availability Status (Optional)",
-                    //   _selectedAvailability,
-                    //   _availabilityOptions,
-                    //   (value) => setState(() => _selectedAvailability = value),
-                    // ),
-                    const SizedBox(height: 15),
-
-                    // Image picker (optional)
-                    _buildImagePicker(),
-
-                    const SizedBox(height: 25),
-
-                    // productProvider.isLoading
-                    //     ? const Center(child: CircularProgressIndicator())
-                    //     : SizedBox(
-                    //       width: double.infinity,
-                    //       child: ElevatedButton(
-                    //         onPressed: () => _submitProduct(context),
-                    //         style: ElevatedButton.styleFrom(
-                    //           backgroundColor: const Color.fromARGB(
-                    //             255,
-                    //             7,
-                    //             3,
-                    //             201,
-                    //           ),
-                    //           foregroundColor: Colors.white,
-                    //           padding: const EdgeInsets.symmetric(vertical: 16),
-                    //           shape: RoundedRectangleBorder(
-                    //             borderRadius: BorderRadius.circular(10),
-                    //           ),
-                    //           elevation: 5,
-                    //         ),
-                    //         child: Text(
-                    //           isService ? 'Add Service' : 'Add Product',
-                    //           style: const TextStyle(
-                    //             fontSize: 18,
-                    //             fontWeight: FontWeight.bold,
-                    //           ),
-                    //         ),
-                    //       ),
-                    //     ),
-                    const SizedBox(height: 20),
+                    ),
                   ],
                 ),
               ),
-            ),
-          ],
-        ),
-      ),
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-          child:
-              productProvider.isLoading
-                  ? const SizedBox(
-                    height: 56,
-                    child: Center(child: CircularProgressIndicator()),
-                  )
-                  : SizedBox(
-                    height: 56,
-                    width: double.infinity,
-                    child: ElevatedButton(
-                      onPressed: () => _submitProduct(context),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color.fromARGB(255, 7, 3, 201),
-                        foregroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        elevation: 6,
-                      ),
-                      child: Text(
-                        isService ? 'Add Service' : 'Add Product',
-                        style: const TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                  ),
-        ),
-      ),
+      bottomNavigationBar:
+          _pageLoading
+              ? null
+              : SafeArea(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                  child:
+                      productProvider.isLoading
+                          ? const SizedBox(
+                            height: 56,
+                            child: Center(child: CircularProgressIndicator()),
+                          )
+                          : SizedBox(
+                            height: 56,
+                            width: double.infinity,
+                            child: ElevatedButton(
+                              onPressed: () => _submitProduct(context),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: const Color.fromARGB(
+                                  255,
+                                  7,
+                                  3,
+                                  201,
+                                ),
+                                foregroundColor: Colors.white,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                elevation: 6,
+                              ),
+                              child: Text(
+                                isService ? 'Add Service' : 'Add Product',
+                                style: const TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                          ),
+                ),
+              ),
     );
   }
 
@@ -700,13 +661,18 @@ class _AddProductScreenState extends State<AddProductScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Text(
-          "Image (Optional)",
+          " Image ",
           style: TextStyle(
             fontSize: 16,
-            fontWeight: FontWeight.bold,
+            fontWeight: FontWeight.w500,
             color: Colors.black87,
           ),
         ),
+        const SizedBox(height: 8),
+        // const Text(
+        //   "You can add an image later if you don't have one now",
+        //   style: TextStyle(fontSize: 12, color: Colors.grey),
+        // ),
         const SizedBox(height: 10),
         Center(
           child: Container(
@@ -718,21 +684,63 @@ class _AddProductScreenState extends State<AddProductScreen> {
               borderRadius: BorderRadius.circular(20),
               child:
                   _selectedImage != null
-                      ? Image.file(
-                        _selectedImage!,
-                        height: 280,
-                        width: double.infinity,
-                        fit: BoxFit.cover,
+                      ? Stack(
+                        children: [
+                          Image.file(
+                            _selectedImage!,
+                            height: 280,
+                            width: double.infinity,
+                            fit: BoxFit.cover,
+                          ),
+                          Positioned(
+                            top: 8,
+                            right: 8,
+                            child: CircleAvatar(
+                              backgroundColor: Colors.black54,
+                              child: IconButton(
+                                icon: const Icon(
+                                  Icons.close,
+                                  color: Colors.white,
+                                  size: 20,
+                                ),
+                                onPressed: () {
+                                  setState(() {
+                                    _selectedImage = null;
+                                  });
+                                },
+                              ),
+                            ),
+                          ),
+                        ],
                       )
                       : Container(
-                        height: 280,
+                        height: 200,
                         width: double.infinity,
-                        color: Colors.grey[200],
-                        child: const Center(
-                          child: Text(
-                            "No image selected",
-                            style: TextStyle(color: Colors.grey),
-                          ),
+                        decoration: BoxDecoration(
+                          color: Colors.grey[100],
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              Icons.image_outlined,
+                              size: 48,
+                              color: Colors.grey[400],
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              "No image selected",
+                              style: TextStyle(color: Colors.grey[500]),
+                            ),
+                            Text(
+                              "Tap below to add an image",
+                              style: TextStyle(
+                                color: Colors.grey[400],
+                                fontSize: 12,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
             ),
@@ -745,7 +753,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
             Expanded(
               child: ElevatedButton.icon(
                 onPressed: _pickImageFromCamera,
-                icon: const Icon(Icons.camera_alt),
+                icon: const Icon(Icons.camera_alt, size: 18),
                 label: const Text("Camera"),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.indigo,
@@ -761,7 +769,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
             Expanded(
               child: ElevatedButton.icon(
                 onPressed: _pickImageFromGallery,
-                icon: const Icon(Icons.photo_library),
+                icon: const Icon(Icons.photo_library, size: 18),
                 label: const Text("Gallery"),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.teal,
@@ -775,6 +783,22 @@ class _AddProductScreenState extends State<AddProductScreen> {
             ),
           ],
         ),
+        if (_selectedImage != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Center(
+              child: TextButton.icon(
+                onPressed: () {
+                  setState(() {
+                    _selectedImage = null;
+                  });
+                },
+                icon: const Icon(Icons.delete_outline, size: 16),
+                label: const Text("Remove Image"),
+                style: TextButton.styleFrom(foregroundColor: Colors.red),
+              ),
+            ),
+          ),
       ],
     );
   }

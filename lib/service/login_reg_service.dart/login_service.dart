@@ -2,6 +2,7 @@ import 'dart:developer';
 
 // import 'package:dio/dio.dart';
 import 'package:poketstore/network/dio_network_service.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class LoginService {
   Future<Map<String, dynamic>> loginUser(
@@ -12,7 +13,7 @@ class LoginService {
       log("Attempting login with mobileNumber: $mobileNumber");
 
       final response = await DioNetworkService.dio.post(
-        'https://dev.poketstor.com/auth/user/login',
+        '/auth/user/login', // ✅ use relative path (important)
         data: {"mobileNumber": mobileNumber, "password": password},
       );
 
@@ -20,7 +21,26 @@ class LoginService {
       log("Response data: ${response.data}");
 
       if (response.statusCode == 200) {
-        return response.data;
+        final data = response.data;
+
+        // ✅ Extract tokens
+        final accessToken = data['accessToken'];
+        final refreshToken = data['refreshToken'];
+
+        // ✅ LOG TOKENS
+        log("🔐 Access Token: $accessToken");
+        log("🔄 Refresh Token: $refreshToken");
+
+        // ✅ SAVE TOKENS
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setString('accessToken', accessToken);
+        await prefs.setString('refreshToken', refreshToken);
+
+        // ✅ UPDATE Dio memory tokens (IMPORTANT)
+        DioNetworkService.accessToken = accessToken;
+        DioNetworkService.refreshToken = refreshToken;
+
+        return data;
       } else {
         throw Exception("Login failed: ${response.statusCode}");
       }

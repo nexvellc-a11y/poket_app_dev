@@ -7,6 +7,7 @@ import 'package:poketstore/controllers/my_shope_controller/add_product_controlle
 import 'package:poketstore/utilities/custom_app_bar.dart';
 import 'package:poketstore/utilities/service_booking_bottom_sheet.dart';
 import 'package:provider/provider.dart';
+import 'package:photo_view/photo_view.dart';
 
 class ProductDetailsScreen extends StatefulWidget {
   final String productId;
@@ -46,6 +47,8 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
     return value[0].toUpperCase() + value.substring(1);
   }
 
+
+
   @override
   Widget build(BuildContext context) {
     return SafeArea(
@@ -75,23 +78,57 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                   /// IMAGE
                   AspectRatio(
                     aspectRatio: 1,
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(20),
-                      child: Image.network(
-                        product.productImage,
-                        fit: BoxFit.cover,
-                        errorBuilder:
-                            (_, __, ___) =>
-                                const Icon(Icons.broken_image, size: 60),
+                    child: GestureDetector(
+                       onTap: () {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder:
+              (_) => FullScreenImageView(
+                imageUrl: product.productImage,
+              ),
+        ),
+      );
+    },
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(20),
+                        child: Hero(
+                          tag: product.productImage,
+                          child: Image.network(
+                            product.productImage,
+                            fit: BoxFit.cover,
+                            errorBuilder:
+                                (_, __, ___) =>
+                                    const Icon(Icons.broken_image, size: 60),
+                          ),
+                        ),
                       ),
                     ),
                   ),
-
+                  const SizedBox(height: 8),
+                  Center(
+                    child: Text(
+                      'Tap image to enlarge',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: Colors.grey.shade600,
+                      ),
+                    ),
+                  ),
                   const SizedBox(height: 16),
 
                   /// NAME
                   Text(
                     product.name,
+                    style: TextStyle(
+                      fontSize: _isMobile ? 20 : 22,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  Text(
+                    product.itemType != null
+                        ? capitalize(product.itemType!)
+                        : 'Unknown type',
                     style: TextStyle(
                       fontSize: _isMobile ? 20 : 22,
                       fontWeight: FontWeight.bold,
@@ -350,6 +387,52 @@ class _BottomSheetSafeWrapper extends StatelessWidget {
           bottom: MediaQuery.of(context).viewInsets.bottom,
         ),
         child: child,
+      ),
+    );
+  }
+}
+
+class FullScreenImageView extends StatelessWidget {
+  final String imageUrl;
+
+  const FullScreenImageView({
+    super.key,
+    required this.imageUrl,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.black,
+      body: SizedBox.expand(
+        child: Stack(
+          children: [
+            PhotoView(
+              imageProvider: NetworkImage(imageUrl),
+              backgroundDecoration: const BoxDecoration(
+                color: Colors.black,
+              ),
+              minScale: PhotoViewComputedScale.contained,
+              maxScale: PhotoViewComputedScale.covered * 8,
+              initialScale: PhotoViewComputedScale.contained,
+              tightMode: false,
+              disableGestures: false,
+            ),
+
+            Positioned(
+              top: MediaQuery.of(context).padding.top + 10,
+              left: 10,
+              child: IconButton(
+                onPressed: () => Navigator.pop(context),
+                icon: const Icon(
+                  Icons.close,
+                  color: Colors.white,
+                  size: 30,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

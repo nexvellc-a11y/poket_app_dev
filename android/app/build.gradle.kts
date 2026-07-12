@@ -19,8 +19,8 @@ android {
     // ✅ SINGLE SOURCE OF TRUTH
     namespace = "com.poketstor.app"
 
-    compileSdk = 35
-    ndkVersion = "27.0.12077973"
+    compileSdk = 36
+    ndkVersion = "28.2.13676358"
 
     buildFeatures {
         buildConfig = true
@@ -38,7 +38,7 @@ android {
 
     defaultConfig {
         applicationId = "com.poketstor.app"
-        minSdk = 23
+        minSdk = 24
         targetSdk = 35
         versionCode = flutter.versionCode
         versionName = flutter.versionName

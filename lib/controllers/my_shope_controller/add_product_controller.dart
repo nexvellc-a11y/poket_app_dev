@@ -90,15 +90,26 @@ class ProductProvider with ChangeNotifier {
       if (newProduct != null) {
         _product = newProduct;
         log("Product created successfully");
-      } else {
-        _subscriptionRequired = true; // 🔥 key line
+      }
+    } catch (e) {
+      final error = e.toString();
+
+      // ✅ 402 case
+      if (error.contains("PRODUCT_LIMIT_REACHED")) {
+        _subscriptionRequired = true;
+        _setErrorMessage("Product limit reached (2). Please upgrade your plan");
+      }
+      // ✅ 403 case
+      else if (error.contains("SUBSCRIPTION_REQUIRED")) {
+        _subscriptionRequired = true;
         _setErrorMessage(
           "Subscription is not active. Please subscribe to continue",
         );
+      } else {
+        _setErrorMessage("Failed to create product");
       }
-    } catch (e, stackTrace) {
-      _setErrorMessage("Failed to create product");
-      log("Error creating product", error: e, stackTrace: stackTrace);
+
+      log("Error creating product: $e");
     } finally {
       _setLoading(false);
       notifyListeners();
@@ -144,7 +155,7 @@ class ProductProvider with ChangeNotifier {
     File? productImage,
     String? name,
     String? description,
-    int? price,
+    double? price,
     int? quantity,
     List<String>? category,
     String? estimatedTime,

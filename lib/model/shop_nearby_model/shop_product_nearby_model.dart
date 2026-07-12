@@ -34,6 +34,7 @@ class ProductByShopModel {
 
 class Product {
   final String? id;
+  final String? itemType;
   final String? shop;
   final String? name;
   final double? price;
@@ -52,6 +53,7 @@ class Product {
 
   Product({
     this.id,
+    this.itemType,
     this.shop,
     this.name,
     this.price,
@@ -72,6 +74,7 @@ class Product {
   factory Product.fromJson(Map<String, dynamic> json) => Product(
     id: json["_id"],
     shop: json["shop"],
+    itemType: json["itemType"],
     name: json["name"],
     price: (json["price"] as num?)?.toDouble(),
     quantity: (json["quantity"] as num?)?.toDouble(),
@@ -92,6 +95,7 @@ class Product {
 
   Map<String, dynamic> toJson() => {
     "_id": id,
+    "itemType": itemType,
     "shop": shop,
     "name": name,
     "price": price,

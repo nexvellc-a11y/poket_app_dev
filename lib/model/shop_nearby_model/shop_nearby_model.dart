@@ -35,7 +35,9 @@ class ShopNearbyModel {
   final bool? isVerified;
   final String? createdAt;
   final String? updatedAt;
-
+  final String? district;
+  final bool isGstRegistered; // Add this
+  final String? gstNumber;
   ShopNearbyModel({
     this.subscription,
     this.id,
@@ -58,6 +60,9 @@ class ShopNearbyModel {
     this.createdAt,
     this.distance,
     this.updatedAt,
+    this.district,
+    this.isGstRegistered = false, // Default to false
+    this.gstNumber,
   });
 
   factory ShopNearbyModel.fromJson(Map<String, dynamic> json) {
@@ -89,6 +94,7 @@ class ShopNearbyModel {
       isVerified: json['isVerified'] as bool?,
       createdAt: json['createdAt'] as String?,
       updatedAt: json['updatedAt'] as String?,
+      district: json['district'],
     );
   }
 }
